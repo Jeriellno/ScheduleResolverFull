@@ -10,7 +10,7 @@ class AiScheduleService extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
 
-  final String _apiKey = '';
+  final String _apiKey = 'AIzaSyCnGI1GJkJHyBb_9u6Zp5d5Y9FN2bAD6ck';
   ScheduleAnalysis? get currentAnalysis => _currentAnalysis;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
@@ -31,14 +31,15 @@ class AiScheduleService extends ChangeNotifier {
       final prompt = ''' 
       You are an Expert students scheduling assistant. The User has provided the following tasks for their day in JSON format: $tasksJson
       
-      Please provide exactly 4 sections of markdown text: 
-      1. ### Detected Conflicts 
-      List any scheduling conflicts 
-      2 ## Ranked Tasks
+      Please provide exactly 4 sections of markdown text:
+      1. ### Detected Conflicts
+      List any scheduling conflicts
+      2 ### Ranked Tasks
       Rank which tasks need attention first.
       3. ### Recommended Schedule
       Provide a revised daily timeline view adjusting the task time.
-      4. ### Explain why this recommendation was made.
+      4. ### Explanation
+      Explain why this recommendation was made.
       ''';
 
       final content = [Content.text(prompt)];
@@ -58,10 +59,11 @@ class AiScheduleService extends ChangeNotifier {
 
     final sections = fullText.split('### ');
     for (var section in sections) {
-      if (section.startsWith('Detected Conflicts')) conflicts = section.replaceFirst('Detected Conflicts', '').trim();
-      else if (section.startsWith('Ranked Tasks')) rankedTasks = section.replaceFirst('Ranked Tasks', '').trim();
-      else if (section.startsWith('Recommended Schedule')) recommendedSchedule = section.replaceFirst('Recommended Schedule', '').trim();
-      else if (section.startsWith('Explanation')) explanation = section.replaceFirst('Explanation', '').trim();
+      if (section.startsWith('Detected Conflicts')) {
+        conflicts = section.replaceFirst('Detected Conflicts', '').trim().replaceAll("*", "");
+      } else if (section.startsWith('Ranked Tasks')) rankedTasks = section.replaceFirst('Ranked Tasks', '').trim().replaceAll("*", "");
+      else if (section.startsWith('Recommended Schedule')) recommendedSchedule = section.replaceFirst('Recommended Schedule', '').trim().replaceAll("*", "");
+      else if (section.startsWith('Explanation')) explanation = section.replaceFirst('Explanation', '').trim().replaceAll("*", "");
     }
     return ScheduleAnalysis(
     conflicts: conflicts,
